@@ -25,3 +25,11 @@ For assignments adopted into the coordination record, use `scripts/coordination-
 For brief restoration, record the implementing Pi session’s native id and launch it with the record; see [restoring the current brief](SETUP.md#restoring-the-current-brief). Codex agents read `brief <id>` at the same transitions and before handoff. Later corrections in the conversation take precedence over the restored brief.
 
 Codex orchestrators can opt in to the [Codex stop gate](SETUP.md#codex-stop-gate): enroll as the accountable record actor and watch each assignment after sending work. Record the outcome after following through; pause or resume explicitly. Installing the hooks enrolls no session, and they run only after the user trusts them in Codex.
+
+## Phone-only sign-in
+
+For mobile terminal or gcloud authentication requests, follow
+[Mobile gcloud login](SETUP.md#mobile-gcloud-login-agent-procedure).
+Prepare the plain login window, use the code-based browser flow,
+and supply the fresh URL in chat; do not improvise a Mac-browser
+or remote-bootstrap workflow.

@@ -197,6 +197,88 @@ connection or sidebar button. On a phone-width window, closing the
 sidebar gives its columns to the pane beside it, which can leave
 another pane very narrow; Focus shows that pane at full width.
 
+### Mobile gcloud login (agent procedure)
+
+Use this when the user asks for phone-only Google Cloud sign-in.
+The agent prepares the terminal and supplies the fresh sign-in
+link in chat; the user should not have to select a wrapped URL
+from terminal output or use the Mac browser. This flow was
+confirmed working on a phone on 27 November 2026.
+
+1. Run `scripts/mobile-terminal.sh status` for the current URL
+   and service state. Read the installed LaunchAgent arguments
+   for its entry session and `PI_MOBILE_TMUX_SOCKET`; use that
+   server for tmux commands. Do not reinstall a running service
+   just to log in.
+2. Inspect the `phone-gcloud` window before reusing it: the pane
+   must be an idle shell with no unfinished input or other task.
+   Otherwise create a separate plain-shell window in the entry
+   session. Keep it to one terminal pane, without Pi, Neovim or
+   a sidebar. Do not interrupt another session to obtain a shell.
+3. Use the credential type required by the task. For application
+   default credentials (ADC), run:
+
+   ```sh
+   gcloud auth application-default login \
+     --no-launch-browser
+   ```
+
+   If the project requires service-account impersonation, add
+   `--impersonate-service-account=ACCOUNT` using the account from
+   that project's guidance or verified existing configuration.
+   Do not guess it or copy it into harness documentation. Send
+   the complete command as **one literal line**, then Return;
+   the multiline display above is for reading, not mobile paste.
+   `gcloud auth login` is a different credential store and is not
+   a substitute for ADC.
+4. Select the login window in the **entry session**, not whichever
+   desktop view happens to be current. For the default entry:
+
+   ```sh
+   tmux select-window -t pi-workspace:phone-gcloud
+   ```
+
+   Apply the installed socket when needed. A connected phone may
+   already have its own grouped session: inspect `list-clients`
+   and identify that client before selecting its window, or ask
+   the user to reload after selecting the entry session. Never
+   switch every desktop client. Confirm the selected window has
+   only the intended shell pane. An agent/editor view means the
+   wrong window is selected, not that the user pasted incorrectly.
+5. Read only the **new attempt's** Google authorization URL and
+   waiting prompt. `capture-pane -p -J -t PANE` joins wrapped rows;
+   filter the output locally before displaying it so old codes,
+   credentials and scrollback are not exposed. Give the fresh
+   URL as a clickable chat link alongside the mobile terminal URL.
+   Do not reuse a link from a previous attempt or save it in Git.
+6. The user opens Google on the phone, grants access, copies the
+   verification code, then opens/reloads the mobile terminal.
+   They paste into the **top paste field**, tap **Paste**, then
+   tap the terminal and press **Return** on the phone keyboard.
+   **Sessions** and **Agent** select Pi-related panes; they do not
+   activate this plain login shell. Hide an obstructing sidebar
+   with **Sidebar**; **Focus** can enlarge the active terminal.
+7. Verify completion without printing the code or credentials.
+   For ADC, check the command's exit status with token output
+   discarded:
+
+   ```sh
+   gcloud auth application-default print-access-token \
+     >/dev/null
+   ```
+
+   Report success only if that succeeds. If another credential
+   store was requested, verify that store instead.
+
+Do not substitute `--no-browser`: its remote-bootstrap flow needs
+another machine with gcloud installed. Default browser launch can
+send the user to the Mac or a localhost callback the phone cannot
+reach. The installed CLI's `gcloud auth application-default login
+--help` documents the distinction. If a retry is required, cancel
+only this login command in its verified pane, start a fresh attempt
+and send its new URL. Never put verification codes or tokens in
+chat, retained screenshots, handoffs or tracked files.
+
 Tests: `node --test scripts/tests/mobile-terminal.test.mjs`
 (disposable tmux servers; stub `launchctl` and `tailscale`). On
 17 November 2026, in Chromium's iPhone 13 emulation against a
