@@ -17,6 +17,10 @@ const git = (...args) => execFileSync('git', args, { cwd: repo, stdio: 'pipe', e
   GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.test', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.test' } });
 const execFileP = promisify(execFile);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// A ccmux sidebar stand-in (compiled, so tmux names its pane `ccmux`; started as `ccmux sidebar`) that titles
+// its pane as ccmux's does.
+const SIDEBAR_C = '#include <stdlib.h>\n#include <unistd.h>\n' +
+  'int main(void){system("tmux select-pane -t \\"$TMUX_PANE\\" -T ccmux-sidebar");for(;;)pause();}\n';
 const panes = (tag = '@pi_diff_owner') => tmux('list-panes', '-a', '-F', `#{pane_id} #{${tag}}`).split('\n').map(row => row.split(' '));
 const diffPanes = owner => panes().filter(([, tag]) => tag === owner).map(([id]) => id);
 const docPanes = owner => panes('@pi_doc_owner').filter(([, tag]) => tag === owner).map(([id]) => id);
@@ -513,12 +517,13 @@ test('pi.previewRoot repositories share one visible preview beside Pi; /panel sw
   const config = (...args) => execFileSync('git', ['config', ...args], { cwd: main });
   config('extensions.worktreeConfig', 'true');
   for (const value of ['../vault', '../../alias/vault', '.', '../missing', '../clean']) config('--worktree', '--add', 'pi.previewRoot', value);
-  // A stand-in for the ccmux sidebar that tmux reports as `ccmux`, added to every new window as ccmux does.
+  // A stand-in for the ccmux sidebar that tmux reports as `ccmux` and that titles its pane as ccmux's sidebar
+  // does, added to every new window as ccmux does.
   let sidebar = false;
   try {
-    writeFileSync(join(dir, 'ccmux.c'), '#include <unistd.h>\nint main(void){for(;;)pause();}\n');
+    writeFileSync(join(dir, 'ccmux.c'), SIDEBAR_C);
     execFileSync('cc', ['-o', join(dir, 'ccmux'), join(dir, 'ccmux.c')], { stdio: 'ignore' });
-    tmux('set-hook', '-g', 'after-new-window', `split-window -bdfh -l 10 ${join(dir, 'ccmux')}`);
+    tmux('set-hook', '-g', 'after-new-window', `split-window -bdfh -l 10 '${join(dir, 'ccmux')} sidebar'`);
     sidebar = true;
   } catch {}
   const notes = [];
@@ -1025,11 +1030,11 @@ test('writing view: two documents side by side in Pi\'s editor, Pi unseen but ru
 
     // A sidebar in the writing window makes the third panel; returning to agent view leaves no window behind.
     if (!existsSync(join(dir, 'ccmux'))) {
-      writeFileSync(join(dir, 'ccmux.c'), '#include <unistd.h>\nint main(void){for(;;)pause();}\n');
+      writeFileSync(join(dir, 'ccmux.c'), SIDEBAR_C);
       execFileSync('cc', ['-o', join(dir, 'ccmux'), join(dir, 'ccmux.c')], { stdio: 'ignore' });
     }
-    tmux('split-window', '-bdfh', '-l', '20', '-t', writingWindow, join(dir, 'ccmux'));
-    await waitFor(() => tmux('list-panes', '-t', writingWindow, '-F', '#{pane_current_command}').includes('ccmux'), 'a sidebar beside the two documents');
+    tmux('split-window', '-bdfh', '-l', '20', '-t', writingWindow, `${join(dir, 'ccmux')} sidebar`);
+    await waitFor(() => tmux('list-panes', '-t', writingWindow, '-F', '#{pane_current_command} #{pane_title}').includes('ccmux ccmux-sidebar'), 'a sidebar beside the two documents');
     if (evidence) writeFileSync(join(evidence, 'writing-view-sidebar.txt'), client.screen());
     assert.equal(focused(), 'wa.md', 'the cursor is on the left');
     click(1, 'π Show agent');

@@ -12,7 +12,8 @@
 //   tmux-tabs.mjs refresh-pane %N [gone]  the same for the Pi that owns preview %N now; `gone` leaves %N out
 //   tmux-tabs.mjs close-doc %N save|discard <client>   from the editor's close menu
 //   tmux-tabs.mjs kill-window @N <client>       from that menu
-//   tmux-tabs.mjs sweep                 release previews whose Pi has gone without quitting (tmux hooks)
+//   tmux-tabs.mjs sweep                 release previews whose Pi has gone without quitting, then close the
+//                                       sidebars of windows left with nothing else (tmux hooks)
 // Failures of an action the user clicked are shown on their client; redraws fail quietly.
 // Menus are opened from this helper rather than a mouse binding: -M lets them take clicks and -O
 // keeps the opening click's release from closing them.
@@ -213,7 +214,11 @@ try {
   else if (action === 'refresh-pane') await refreshOwnerOf(target, extra === 'gone').catch(() => {});
   else if (action === 'close-doc') await closeDoc(target, extra, process.argv[5]);
   else if (action === 'kill-window') await killWindow(target);
-  else if (action === 'sweep') await releaseOrphans().catch(() => {});
+  else if (action === 'sweep') {
+    await releaseOrphans().catch(() => {});
+    // After the release, which may close previews and so leave a window to its sidebars.
+    await dropSidebarOnly('all');
+  }
 } catch (error) {
   if (!action?.startsWith('refresh') && action !== 'sweep' && client) {
     const message = String(error?.stderr || error?.message || error).trim().split('\n')[0];

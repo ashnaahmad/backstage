@@ -1084,7 +1084,7 @@ a terminal alone in its session is left as it is. Tests:
 `node --test scripts/tests/tmux-views.test.mjs` (its own tmux
 servers, stub `pi` and sidebar; `CCMUX_BIN` picks the ccmux).
 The launcher uses [the task wrapper](scripts/tmux-task.sh)
-so exiting Pi also closes leftover sidebar-only panes.
+so exiting Pi also closes a window left to its ccmux sidebar.
 Any additional shell or process pane is preserved.
 Inside tmux it starts normally. Calls with arguments and
 non-terminal calls pass straight through; `command pi`
@@ -1097,8 +1097,24 @@ For disposable agent/test windows, run the command through
 `scripts/tmux-task.sh` as the window's foreground command.
 Do not append a fallback shell; capture logs to a file when
 needed. This wrapper preserves the command's exit status
-and removes only sidebar-only leftovers after it ends,
-including when several tasks in one window end together.
+and, after it ends, closes its window's ccmux sidebars
+(and so the window) when nothing else is left there but
+other finished tasks, including when several tasks in one
+window end together. [The rule](scripts/tmux-leftover.sh)
+needs only `sh` and tmux. With [the tab rows](tmux/pi-tabs.conf)
+installed, their hooks apply the same rule to any window
+left with only sidebars, however its work ended (for
+example a signal that stopped the wrapper before its own
+check) and once a sidebar that was still starting titles
+itself. A sidebar is a pane titled `ccmux-sidebar` whose
+own process (its pane PID) runs exactly `ccmux sidebar`, as
+every launcher starts it; tmux rechecks that process before
+closing it. ccmux's picker, a one-shot `ccmux sidebar
+--toggle`, a shell or any other pane keeps the window, even
+in a pane that once held a sidebar. Tests:
+`node --test scripts/tests/tmux-task.test.mjs` (its own tmux
+server, real Pi with a scripted model, a sidebar stand-in
+built with `cc`).
 
 Start Pi inside tmux, then run `ccmux sidebar --toggle`
 from a shell inside tmux. Enable tmux mouse support for

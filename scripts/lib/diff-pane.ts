@@ -197,10 +197,11 @@ async function ownedPreviews(owner) {
   return previews.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
 
-// A window left with only ccmux sidebars once its preview has gone.
+const LEFTOVER = fileURLToPath(new URL('../tmux-leftover.sh', import.meta.url));
+// A window left with only ccmux sidebars (and finished tasks) loses its sidebars, and so closes: one rule,
+// in scripts/tmux-leftover.sh. `window` is a window ID, or `all` for every window.
 export async function dropSidebarOnly(window) {
-  const commands = (await tmux('list-panes', '-t', window, '-F', '#{pane_current_command}').catch(() => '')).split('\n').filter(Boolean);
-  if (commands.length && commands.every(command => command === 'ccmux')) await tmux('kill-window', '-t', window).catch(() => {});
+  await run('sh', [LEFTOVER, window]).catch(() => {});
 }
 
 export const docServer = async pane => (await tmux('show-options', '-pqv', '-t', pane, DOC_SERVER).catch(() => '')).trim();
