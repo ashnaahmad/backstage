@@ -11,6 +11,8 @@ A passing check, a published commit, an idle session, a clean merge preview or a
 
 ## Roles
 
+The conversation where the user starts delivery owns stack coordination. In Codex, record the current chat as accountable and have delegates report directly to its thread. In Pi, use the current session. Start a separate stack coordinator only if the user asks to transfer ownership.
+
 | Role | Default model | Owns |
 |---|---|---|
 | Stack coordinator | Astra | Landing order, the landing map, cross-PR compatibility, readiness judgments, answering the user |
@@ -20,7 +22,7 @@ A passing check, a published commit, an idle session, a clean merge preview or a
 | Independent reviewer | Sol, through code-quality | Findings on a change, when code-quality warrants review |
 | Review relay | — | Watching Slack and GitHub for every PR in flight, posting review requests and replies, reporting each event to the sessions that act on it; see [review relay](references/review-relay.md) |
 
-Follow an explicit user model choice; ask before substituting an unavailable model. Pass the model at launch and confirm it before dispatch.
+For each delegated session, pass its model at launch and confirm it before dispatch. Follow the user's model choices and ask before using a substitute unless the user has authorized that fallback.
 
 - Coordinators run in the project's main checkout. Implementers each get their own worktree; QA serves a detached worktree pinned to the exact commit under test, never the implementer's checkout.
 - Give each transient test export, merge rehearsal, or scratch build a unique directory. The command that creates it must register teardown immediately (a temporary-directory context manager or an exit trap with interrupt handling) and remove it on success, failure, or cancellation. Keep the evidence needed for handoff outside that directory. For a temporary Git worktree, register teardown through Git. On restart after a crash, check the exact directory owned by the interrupted run and finish its cleanup before retrying. Verify removal at handoff.
