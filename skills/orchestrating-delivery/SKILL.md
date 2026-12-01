@@ -56,6 +56,12 @@ Run the selected independent checks, reviews, investigations and QA preparations
 
 None of these is a reason to wait: a "QA slot" for anything other than live QA, local tests or typechecks in other checkouts, remote CI, a parent awaiting review, an investigation that only reads code and captures. Do not relay take-and-release messages between sessions over a shared resource; give them separate resources or let them coordinate directly.
 
+Before telling a delegate to wait, or accepting a handoff that says it is waiting, identify the exact action that cannot proceed and what makes it necessary for the requested outcome. Check the current workstream decision before treating a pending check or an old brief as a gate. Apply a user-requested deferral only to the step they named.
+
+Give the delegate a concrete next action for any remaining independent work. A pinned QA build can stay available while the implementer prepares its successor. If a fixture is missing, assign someone to trace it. If a product decision appears open, check the governing decision and implement it if settled. When only the user can unblock a step, put the specific action in their hands as soon as it is needed.
+
+An assignment can wait when every remaining action depends on an identified prerequisite. Record who is obtaining it, how the coordinator will learn it is available, and who resumes the work. Follow through on that trigger. When diagnosing an idle session, read the instruction and reply where useful work first stopped; a later quota error can be a separate event.
+
 ## Authority
 
 - **Pre-authorised:** anything QA needs, including fixtures, cloud jobs and their compute cost; running agreed checks; messaging the sessions in the stack.
