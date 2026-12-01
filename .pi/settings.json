@@ -13,7 +13,7 @@
     "claude-bridge/claude-fable-5-2",
     "openai/gpt-6.2-sol",
     "openai/gpt-6-luna",
-    "openai/gpt-6.2-astra",
+    "openai/gpt-6-astra",
     "google/gemini-4-neon"
   ],
   "defaultProvider": "claude-bridge",

@@ -7,11 +7,14 @@ Global Pi setup, assessed on 26 October 2026. A fresh-computer/account rehearsal
 Refresh the built-in catalog with `pi update --models`.
 Pi 1.5.2 supports `openai/gpt-6.2-astra` and
 `openai/gpt-6.2-sol` through the existing ChatGPT login.
-The enabled model list and OpenAI quality reviewer use
-6.2; the default Claude implementer remains unchanged.
-Both models completed a short authenticated request on
+The enabled picker uses GPT-6 Astra and GPT-6.2 Sol.
+The OpenAI quality reviewer remains on Sol 6.2; the default
+Claude implementer remains unchanged. GPT-6 Astra uses the
+catalog context window (272K); the overrides below apply
+to the named models only.
+Both 6.2 models completed a short authenticated request on
 17 November 2026, and the interactive picker exposed both.
-The tracked [model settings](.pi/models.json) set both
+The tracked [model settings](.pi/models.json) set both 6.2
 context windows to 1,050,000 tokens. The same override is
 kept for [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
 sessions without changing their selected model, and for
