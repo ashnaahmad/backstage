@@ -39,12 +39,13 @@ Read the reference for the harness you are running in before launching or messag
 ## The loop for each PR
 
 1. **Implement.** The implementer works in its own worktree under `/implement` and code-quality, and makes small, coherent commits on its branch as it works. It hands QA the branch commit containing the completed change and its evidence.
-2. **QA.** A separate QA session runs the project's live-app QA on a pinned copy of the exact commit the implementer hands over, while the implementer keeps working in its own worktree: the original reproduction or new behaviour as a user would meet it, then a saved-state readback after reload. Read [live QA](references/live-qa.md) before launching one. Findings go back to the implementer; the repaired commit gets the affected checks again.
-3. **Evals, if the project gates on them.** Run applicable evals after live QA covers the candidate, including evidence carried forward under the live QA guidance. Each eval proposed names the scenario the change can alter; skip the rest. Do not gate a change on evals of behaviour it removes, and while the interface the evals exercise is still changing, do not rewrite them change by change.
-4. **Publish.** Push the verified branch head to the PR. Within the user's publication grant, do not ask again for each push. Fix or explain CI failures before review.
-5. **Request review.** The relay sends the request and reports its permalink. Publication is not review delivery.
-6. **Handle findings.** Every P1/P2 finding gets an owner who accepts it, a fix through steps 1–4, and an inline reply naming the fixing commit; then the relay asks for renewed review. A finding the implementer disputes goes back to the reviewer with evidence, or to the user for a ruling.
-7. **Land.** See readiness below.
+2. **Review against the spec.** Before QA on the candidate, an independent reviewer, briefed per code-quality's [review reference](../code-quality/references/review.md), checks it against the ticket and the decisions that govern it, and against any fix checklist the project keeps. Drift goes back to the implementer as a fix; every finding becomes a QA scenario.
+3. **QA.** A separate QA session runs the project's live-app QA on a pinned copy of the exact commit the implementer hands over, while the implementer keeps working in its own worktree: the original reproduction or new behaviour as a user would meet it, then a saved-state readback after reload. Read [live QA](references/live-qa.md) before launching one. Findings go back to the implementer; the repaired commit gets the affected checks again.
+4. **Evals, if the project gates on them.** Run applicable evals after live QA covers the candidate, including evidence carried forward under the live QA guidance. Each eval proposed names the scenario the change can alter; skip the rest, and never the full suite by default. Honour a recorded waiver, and do not hold a PR on evals that cannot run. Do not gate a change on evals of behaviour it removes, and while the interface the evals exercise is still changing, do not rewrite them change by change.
+5. **Publish.** Push the verified branch head to the PR. Within the user's publication grant, do not ask again for each push. CI runs on the pushed head, not locally; fix or explain its failures before review.
+6. **Request review.** The relay sends the request and reports its permalink. Publication is not review delivery.
+7. **Handle findings.** Every P1/P2 finding gets an owner who accepts it, a fix through steps 1–5, and an inline reply naming the fixing commit; then the relay asks for renewed review. A finding the implementer disputes goes back to the reviewer with evidence, or to the user for a ruling.
+8. **Land.** See readiness below.
 
 For a history-only split or rebase, compare the old and new tip trees (`git rev-parse <commit>^{tree}`) and verify the intended PR base. Record which existing results still cover the candidate. Intermediate commits need focused checks only where moving a change could break a dependency at that boundary. A split alone does not warrant repeating full suites, evals, live QA or independent reviews at every commit. If the trees differ, inspect the diff and rerun the checks it can invalidate. Preserve project requirements for final-head verification and review.
 
@@ -52,13 +53,13 @@ Parent and child PRs proceed in parallel. While a parent waits for CI or review,
 
 ## Work in parallel unless a resource conflicts
 
-Run the selected independent checks, reviews, investigations and QA preparations concurrently unless two operations demonstrably conflict over the same resource: a port, a mutable fixture, one account's saved app state, measured memory pressure. Then limit only those operations, give each a separate resource where one exists (another test account, port pair or checkout), and say when the limit ends.
+Run the selected independent checks, reviews, investigations and QA preparations concurrently unless two operations demonstrably conflict over the same resource: a port, a mutable fixture, one account's saved app state, measured memory pressure. Then limit only those operations, give each a separate resource where one exists (another test account, port pair or checkout), and say when the limit ends. Queued sessions waiting on capacity stay idle rather than polling in `wait` loops, and the coordinator wakes them directly; see [live QA](references/live-qa.md#running-several-at-once) for host memory budgeting.
 
 None of these is a reason to wait: a "QA slot" for anything other than live QA, local tests or typechecks in other checkouts, remote CI, a parent awaiting review, an investigation that only reads code and captures. Do not relay take-and-release messages between sessions over a shared resource; give them separate resources or let them coordinate directly.
 
 Before telling a delegate to wait, or accepting a handoff that says it is waiting, identify the exact action that cannot proceed and what makes it necessary for the requested outcome. Check the current workstream decision before treating a pending check or an old brief as a gate. Apply a user-requested deferral only to the step they named.
 
-Give the delegate a concrete next action for any remaining independent work. A pinned QA build can stay available while the implementer prepares its successor. If a fixture is missing, assign someone to trace it. If a product decision appears open, check the governing decision and implement it if settled. When only the user can unblock a step, put the specific action in their hands as soon as it is needed.
+Give the delegate a concrete next action for any remaining independent work. A pinned QA build can stay available while the implementer prepares its successor. If a fixture is missing, assign someone to trace it. If a product decision appears open, check the governing decision and implement it if settled. A divergence from the ticket or its decisions is not a question: instruct the implementer to fix it, keep the stack moving, and tell the user what was corrected. Ask the user only what no source settles, and keep other work going meanwhile. When only the user can unblock a step, put the specific action in their hands as soon as it is needed.
 
 An assignment can wait when every remaining action depends on an identified prerequisite. Record who is obtaining it, how the coordinator will learn it is available, and who resumes the work. Follow through on that trigger. When diagnosing an idle session, read the instruction and reply where useful work first stopped; a later quota error can be a separate event.
 
@@ -71,6 +72,14 @@ An assignment can wait when every remaining action depends on an identified prer
 - **Never invented:** an approval gate, a policy "decision" or a reviewer position that no source records. When reporting a decision, cite who made it and where.
 
 ## Readiness
+
+A PR is **ready for human review** only when all of these hold for its current head; until then, report what is missing and never call it ready:
+
+- its diff shows only its own work, on a parent whose head is frozen (verified and not changing); a parent change voids the child's readiness until the affected checks rerun;
+- the spec review ran on this head or on a diff it covers, and every P1/P2 finding and every drift is fixed and re-verified, or disposed of by the user;
+- the full scenario matrix passed on this head, including the unguided run, with what was not exercised listed in the PR;
+- CI on GitHub and the evals the project requires for this change pass;
+- the description matches the code, and its verification section cites only this PR's evidence.
 
 A PR is **merge-ready** only when all of these hold for its current head:
 
