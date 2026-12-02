@@ -15,8 +15,8 @@ The conversation where the user starts delivery owns stack coordination. In Code
 
 | Role | Default model | Owns |
 |---|---|---|
-| Stack coordinator | Astra | Landing order, the landing map, cross-PR compatibility, readiness judgments, answering the user |
-| PR orchestrator (optional) | Astra | One PR's implementer and evidence, when the coordinator has more PRs than it can supervise directly |
+| Stack coordinator | Astra 6 (`openai/gpt-6-astra`) | Landing order, the landing map, cross-PR compatibility, readiness judgments, answering the user |
+| PR orchestrator (optional) | Astra 6 (`openai/gpt-6-astra`) | One PR's implementer and evidence, when the coordinator has more PRs than it can supervise directly |
 | Implementer | Opus 5.5 | Source changes in its own worktree, tests, code-quality review |
 | QA session | Sol | Live-app QA on a named commit; never changes source |
 | Independent reviewer | Sol, through code-quality | Findings on a change, when code-quality warrants review |

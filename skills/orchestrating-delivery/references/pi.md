@@ -4,7 +4,7 @@ Read when the coordinator, or a delegate reporting to it, runs in Pi.
 
 ## Launching
 
-Start each delegate as interactive Pi in a named tmux window at its own checkout, with its role's model passed explicitly: Astra `openai/gpt-6.2-astra`, Opus 5.5 `claude-bridge/claude-opus-5-5`, Sol `openai/gpt-6.2-sol`. Claude models go through the bridge, never `anthropic/...`. Confirm the session's model before dispatching `/implement` or `/browser-verify`. Keep long briefs in a file outside the repository and send a pointer.
+Start each delegate as interactive Pi in a named tmux window at its own checkout, with its role's model passed explicitly: Astra `openai/gpt-6-astra`, Opus 5.5 `claude-bridge/claude-opus-5-5`, Sol `openai/gpt-6.2-sol`. Claude models go through the bridge, never `anthropic/...`. Confirm the session's model before dispatching `/implement` or `/browser-verify`. Keep long briefs in a file outside the repository and send a pointer.
 
 ## Messaging
 

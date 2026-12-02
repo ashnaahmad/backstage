@@ -8,7 +8,7 @@ Keep documentation consolidated around current state. Distinguish implementation
 
 ## Delegated Pi sessions
 
-Default roles: Astra (`openai/gpt-6.2-astra`) coordinates, Opus 5.5 (`claude-bridge/claude-opus-5-5`) implements, Sol (`openai/gpt-6.2-sol`) reviews independently through code-quality, and live-app QA runs in a separate session. Verify the session model before dispatching `/implement`.
+Default roles: Astra (`openai/gpt-6-astra`) coordinates, Opus 5.5 (`claude-bridge/claude-opus-5-5`) implements, Sol (`openai/gpt-6.2-sol`) reviews independently through code-quality, and live-app QA runs in a separate session. Verify the session model before dispatching `/implement`.
 
 ## Test isolation
 
