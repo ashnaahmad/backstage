@@ -6,6 +6,10 @@ Hold the requested outcome stable; let evidence change the plan. Before adding m
 
 Keep documentation consolidated around current state. Distinguish implementation, installation and verification. Preserve unrelated changes and follow the user's Git permissions. Do not add secrets, personal conversations or employer material. Preserve upstream licences when modifying vendored code or patches.
 
+## Commit attribution
+
+Backstage is Ashna’s human–agent collaboration. Use `Ashna <74864654+ashnaahmad@users.noreply.github.com>` as the primary author and credit the actual contributing agent(s) in `Co-authored-by` trailers (for example, `Astra <noreply@openai.com>` or `Claude <noreply@anthropic.com>`). Preserve substantive joint-agent credits. Set author identity per commit without changing global Git configuration. This applies only to the public Backstage repository, not brain or its harness branch. Preserve this public-specific guidance when syncing from harness.
+
 ## Delegated Pi sessions
 
 Default roles: Astra (`openai/gpt-6-astra`) coordinates, Opus 5.5 (`claude-bridge/claude-opus-5-5`) implements, Sol (`openai/gpt-6.2-sol`) reviews independently through code-quality, and live-app QA runs in a separate session. Verify the session model before dispatching `/implement`.
