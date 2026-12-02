@@ -51,7 +51,7 @@ Review needed:
 
 After a consequential repair, return to the reviewer’s original objection and check what would settle it. For duplicated decisions, trace the affected callers to the rule they now share.
 
-Ordinary repairs need focused verification and self-review, not an automatic new review. Request further review when a consequential changed approach or disputed technical finding needs independent investigation. Focus on that question and reuse still-relevant evidence.
+Ordinary repairs need focused verification and self-review, not an automatic new review. Request further review when a consequential changed approach or disputed technical finding needs independent investigation. Focus on that question and reuse still-relevant evidence. Follow-up review checks whether the accepted findings are resolved and whether the repair introduced consequential problems; it does not automatically restart an unrestricted audit. Assess newly discovered findings against the agreed outcome and scope before making them more work. Once the accepted findings and required verification are complete, hand the candidate to the next agreed stage; do not impose a fixed number of review rounds.
 
 The reviewer should examine whether a claimed basis actually settles the question. Keep unresolved choices visible in the response; a scoped repair review does not silently settle them. This opening preserves context, not a fixed implementation plan or a prerequisite for running review.
 
